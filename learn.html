@@ -335,6 +335,9 @@ body {
 
 /* === MOBILE === */
 @media (max-width: 900px) {
+  /* Prevent horizontal overflow from triggering iOS Safari zoom/scroll */
+  html, body { overflow-x: hidden; }
+
   .app {
     grid-template-columns: 1fr;
   }
@@ -344,12 +347,23 @@ body {
     border-right: none;
     border-bottom: 2px solid var(--line-strong);
     max-height: 50vh;
+    overflow-x: hidden;
   }
   .content {
     padding: 20px 16px 80px;
+    min-width: 0;
   }
   .article h1 { font-size: 24px; }
   .article h2 { font-size: 15px; }
+
+  /* Long URLs / unbreakable strings wrap instead of pushing layout wider */
+  .article { overflow-wrap: anywhere; word-break: break-word; }
+
+  /* Wide tables scroll inside their own box instead of expanding the article */
+  .article table { display: block; overflow-x: auto; max-width: 100%; }
+
+  /* Pre blocks already have overflow-x: auto; reinforce the box constraint */
+  .article pre { max-width: 100%; }
 }
 
 /* Print */
@@ -9855,7 +9869,7 @@ function loadSession(id) {
     el.classList.toggle('active', el.dataset.id === id);
   });
   const activeEl = document.querySelector('.session-item.active');
-  if (activeEl) activeEl.scrollIntoView({block:'nearest', behavior:'smooth'});
+  if (activeEl) activeEl.scrollIntoView({block:'nearest'});
 
   const isDone = !!getCompleted()[id];
   const btn = document.getElementById('complete-toggle');
